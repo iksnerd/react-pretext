@@ -1,20 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { serif, mono } from "./site/fonts";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "react-pretext playground",
-  description: "React primitives for @chenglou/pretext",
+  title: "react-pretext: know where every line breaks before the browser does",
+  description:
+    "React hooks for @chenglou/pretext. Get the line breaks, height and width of any text at any width without reading the DOM.",
 };
 
 export default function RootLayout({
@@ -23,12 +14,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased scroll-auto`}
-      style={{ scrollBehavior: 'auto' }}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${serif.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

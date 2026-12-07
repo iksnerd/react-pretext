@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Proof-sheet palette. Pencil blue marks what pretext measured; correction
+ * red marks what the DOM wastes; the marker yellow highlights empty space.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #f1f2ef;
+  --color-paper-2: #e5e8e3;
+  --color-sheet: #fafaf8;
+  --color-ink: #14171a;
+  --color-ink-2: #474d54;
+  --color-rule: #c3c8c3;
+  --color-blue: #1f3fd6;
+  --color-red: #b8281f;
+  --color-mark: #f2e15a;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  /* Colours the effects in lib/effects read. Override them to restyle an effect. */
+  --fx-accent: #1f3fd6;
+  --fx-muted: #474d54;
+  --fx-surface: #e5e8e3;
+  --fx-rule: #c3c8c3;
+  --fx-mark: #f2e15a;
+  --fx-warn: #b8281f;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.55;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-mark);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 3px;
+}
+
+input[type="range"] {
+  accent-color: var(--color-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -6,8 +6,8 @@ React primitives for [`@chenglou/pretext`](https://github.com/chenglou/pretext) 
 
 ## Live Demos
 
-- `/` — Interactive playground: adjust font, container width, line height, and max lines in real time
-- `/landing` — Creative showcase of 8 text effects only possible with synchronous, DOM-free measurement
+- `/` — A palette of 16 text effects. Each tile is live; pick one to open it.
+- `/effects/<id>` — One effect with a text box, its controls, a usage snippet and its source to copy.
 
 ## Getting Started
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the playground, or [http://localhost:3000/landing](http://localhost:3000/landing) for the effects showcase.
+Open [http://localhost:3000](http://localhost:3000) for the palette.
 
 ## API
 
@@ -104,12 +104,12 @@ Virtualized rendering for long text — only renders lines in the visible viewpo
   font="16px sans-serif"
   maxWidth={600}
   lineHeight={24}
-  containerHeight={400}
-  onVisibleRangeChange={({ start, end }) => console.log(start, end)}
+  viewportHeight={400}
+  onVisibleRangeChange={(start, end, total) => console.log(start, end, total)}
 />
 ```
 
-Props: `text`, `font`, `maxWidth`, `lineHeight`, `containerHeight`, `options?`, `onVisibleRangeChange?`
+Props: `text`, `font`, `lineHeight`, `viewportHeight`, `maxWidth?` (defaults to the measured container width), `options?`, `overscan?`, `renderLine?`, `className?`, `onVisibleRangeChange?`
 
 #### `<BalancedText>`
 
@@ -153,35 +153,39 @@ Context provider for default `font` and `lineHeight` values.
 </PretextProvider>
 ```
 
-## Landing Page Effects
+## Effects
 
-Eight text effects at `/landing` — all built without external animation libraries (CSS transitions, `requestAnimationFrame`, and `IntersectionObserver` only):
+Sixteen effects live in `lib/effects/`. Each is one component file you can copy into your app, plus a `.meta.ts` file that describes it (name, sample text, controls) and that only the palette reads. They share `lib/effects/shared.ts` and use no animation library: CSS transitions, the Web Animations API, `requestAnimationFrame` and `IntersectionObserver` only. Nothing runs while an effect is off-screen, and reduced motion shows the final state.
 
-| # | Effect | Technique |
-|---|--------|-----------|
-| 1 | **Kinetic Line Reveal** | IntersectionObserver triggers staggered fade + slide with `cubic-bezier` spring easing |
-| 2 | **Mouse-Reactive Text** | Imperative rAF loop — no React re-renders on mousemove; translateX/scale/glow by proximity |
-| 3 | **Fluid Reflow** | CSS width transition + ResizeObserver continuously re-layouts text during animation |
-| 4 | **Canvas Glow Effects** | Canvas 2D with dual glow layers, animated hue-shift gradients, DPR scaling |
-| 5 | **Balanced Headlines** | Side-by-side `BalancedText` vs unbalanced, with pixel-accurate width annotations |
-| 6 | **Shaped Text** | `layoutNextLine()` with per-row maxWidth from circle/diamond/wave shape functions |
-| 7 | **Scroll Word Reveal** | 280vh sticky section, word-by-word reveal synced to scroll progress |
-| 8 | **Split-Screen Comparison** | Draggable divider, both panels reflow in real time as serif vs monospace widths change |
+```tsx
+import { Balanced } from "@/lib/effects/balanced";
+
+<Balanced text="Design is not only how it looks, it is how the whole thing works" width={520} />
+```
+
+| Kind | Effects |
+|------|---------|
+| Reveal | `line-reveal`, `typewriter`, `blur-stack`, `breathing` |
+| Pointer | `magnet-lines`, `scatter`, `stone-flow`, `spectrum` |
+| Layout | `shrinkwrap`, `fit-box`, `balanced`, `shaped` |
+| Motion | `ink-sweep`, `width-tide`, `typeface-compare`, `stream-safe` |
+
+Every effect fills its parent's width, takes `text`, and takes optional `fontFamily`, `fontSize` and `className`. To add one, write `lib/effects/<id>.tsx` and `<id>.meta.ts`, then add it to `app/palette/metas.ts` and `app/palette/components.ts`.
 
 ## Why DOM-Free Measurement?
 
 Traditional text measurement forces browser layout (reflow). `@chenglou/pretext` runs the same Canvas font engine used by browsers — synchronously, in JS, without any DOM interaction. This enables:
 
 - Layout during render without side effects
-- Continuous reflow during CSS animations (Section 3)
-- Imperative per-frame layout in rAF loops (Section 2)
+- Re-breaking lines on every frame (`width-tide`)
+- Reserving the final height before text arrives (`stream-safe`)
 - Server-side text layout (with `OffscreenCanvas` or Node canvas)
-- Virtualization based on exact line counts (Section 7)
+- Virtualization based on exact line counts (`VirtualText`)
 
 ## Tech Stack
 
 - [Next.js 16](https://nextjs.org) (App Router)
 - [React 19](https://react.dev) with React Compiler
-- TypeScript 5
+- TypeScript 6
 - Tailwind CSS 4
 - [`@chenglou/pretext`](https://github.com/chenglou/pretext)

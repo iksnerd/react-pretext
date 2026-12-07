@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   experimental: {
     scrollRestoration: false,
   },
+  async redirects() {
+    return [{ source: "/landing", destination: "/", permanent: false }];
+  },
 };
 
 export default nextConfig;
