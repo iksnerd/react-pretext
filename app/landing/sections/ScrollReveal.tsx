@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
+import { useState, useEffect, useRef, useMemo, memo } from "react";
 import { useTextLines } from "@/lib/pretext";
 
 const TEXT =
@@ -22,7 +22,7 @@ type TokenProps = {
   revealedCount: number;
 };
 
-const Token = memo(({ token, revealedCount }: TokenProps) => {
+const Token = memo(function Token({ token, revealedCount }: TokenProps) {
   const isRevealed = token.isSpace || (token.globalIndex >= 0 && token.globalIndex < revealedCount);
   const isJustRevealed = !token.isSpace && token.globalIndex >= 0 &&
     token.globalIndex >= revealedCount - 3 && token.globalIndex < revealedCount;
@@ -48,16 +48,18 @@ type LineProps = {
   revealedCount: number;
 };
 
-const RevealLine = memo(({ lineIdx, tokens, revealedCount }: LineProps) => (
-  <div
-    key={lineIdx}
-    style={{ lineHeight: `${LINE_HEIGHT}px`, height: LINE_HEIGHT }}
-  >
-    {tokens.map((token, tokenIdx) => (
-      <Token key={tokenIdx} token={token} revealedCount={revealedCount} />
-    ))}
-  </div>
-));
+const RevealLine = memo(function RevealLine({ lineIdx, tokens, revealedCount }: LineProps) {
+  return (
+    <div
+      key={lineIdx}
+      style={{ lineHeight: `${LINE_HEIGHT}px`, height: LINE_HEIGHT }}
+    >
+      {tokens.map((token, tokenIdx) => (
+        <Token key={tokenIdx} token={token} revealedCount={revealedCount} />
+      ))}
+    </div>
+  );
+});
 
 export function ScrollReveal() {
   const sectionRef = useRef<HTMLDivElement>(null);

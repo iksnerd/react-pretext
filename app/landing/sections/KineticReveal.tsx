@@ -16,7 +16,7 @@ type RevealLineProps = {
   isVisible: boolean;
 };
 
-const RevealLine = memo(({ line, index, isVisible }: RevealLineProps) => {
+const RevealLine = memo(function RevealLine({ line, index, isVisible }: RevealLineProps) {
   const fromRight = index % 2 === 1;
   const xOffset = fromRight ? 60 : -60;
   const opacity = isVisible ? 0.9 - index * 0.08 : 0;

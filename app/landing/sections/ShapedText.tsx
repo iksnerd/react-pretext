@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { prepareWithSegments, layoutNextLine, type LayoutCursor } from "@chenglou/pretext";
+import {
+  prepareWithSegments,
+  layoutNextLine,
+  type LayoutCursor,
+  type PreparedTextWithSegments,
+} from "@chenglou/pretext";
 import { SectionWrapper } from "../components/SectionWrapper";
 
 const TEXT =
@@ -10,7 +15,8 @@ const TEXT =
 const FONT = "15px sans-serif";
 const LINE_HEIGHT = 22;
 const MAX_SHAPE_WIDTH = 520;
-const MAX_ROWS = 40;
+const MAX_ROWS = Math.floor(MAX_SHAPE_WIDTH / LINE_HEIGHT);
+const MIN_ROWS = 4;
 
 type Shape = "circle" | "diamond" | "wave";
 
@@ -20,68 +26,94 @@ const SHAPES: { id: Shape; label: string; icon: string }[] = [
   { id: "wave", label: "Wave", icon: "∿" },
 ];
 
-function shapeWidthFn(shape: Shape, row: number, totalRows: number): number {
-  const t = row / (totalRows - 1);
+// Each shape is drawn in a square box of `rows * LINE_HEIGHT` pixels.
+function shapeWidthFn(shape: Shape, row: number, rows: number): number {
+  const size = rows * LINE_HEIGHT;
+  const t = rows > 1 ? row / (rows - 1) : 0;
   switch (shape) {
     case "circle": {
-      const r = totalRows * LINE_HEIGHT / 2;
-      const y = (row - (totalRows - 1) / 2) * LINE_HEIGHT;
+      const r = size / 2;
+      const y = (row + 0.5 - rows / 2) * LINE_HEIGHT;
       return Math.max(40, 2 * Math.sqrt(Math.max(0, r * r - y * y)));
     }
     case "diamond": {
-      return Math.max(40, MAX_SHAPE_WIDTH * (1 - Math.abs(2 * t - 1)));
+      return Math.max(40, size * (1 - Math.abs(2 * t - 1)));
     }
     case "wave": {
-      const base = MAX_SHAPE_WIDTH * 0.5;
-      const amp = MAX_SHAPE_WIDTH * 0.38;
+      const base = size * 0.5;
+      const amp = size * 0.38;
       return Math.max(40, base + amp * Math.sin(t * Math.PI * 2.5));
     }
   }
 }
 
-function computeShapedLines(shape: Shape) {
-  const prepared = prepareWithSegments(TEXT, FONT);
-  const lines: Array<{ text: string; width: number; maxWidth: number; offsetX: number }> = [];
-  let cursor: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 };
+type ShapedLine = { text: string; width: number; maxWidth: number; offsetX: number };
 
-  for (let row = 0; row < MAX_ROWS; row++) {
-    const maxWidth = shapeWidthFn(shape, row, MAX_ROWS);
-    const line = layoutNextLine(prepared, cursor, maxWidth);
-    if (!line) break;
+// Lay the text into a shape that is `rows` tall. `fits` is true when the
+// text runs out inside the shape instead of spilling past the last row.
+function layoutInShape(prepared: PreparedTextWithSegments, shape: Shape, rows: number) {
+  const lines: ShapedLine[] = [];
+  let cursor: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 };
+  let fits = false;
+
+  for (let row = 0; row < rows; row++) {
+    const maxWidth = shapeWidthFn(shape, row, rows);
+    const line = layoutNextLine(prepared, maxWidth, cursor);
+    if (!line) {
+      fits = true;
+      break;
+    }
     const offsetX = (MAX_SHAPE_WIDTH - maxWidth) / 2 + (maxWidth - line.width) / 2;
     lines.push({ text: line.text, width: line.width, maxWidth, offsetX });
     cursor = line.end;
   }
 
-  return lines;
+  if (!fits) {
+    fits = layoutNextLine(prepared, shapeWidthFn(shape, rows - 1, rows), cursor) === null;
+  }
+  return { lines, fits };
+}
+
+// Binary-search the smallest shape that still holds all the text, so the
+// text fills the shape instead of leaving most of it empty.
+function computeShapedLines(shape: Shape) {
+  const prepared = prepareWithSegments(TEXT, FONT);
+  let lo = MIN_ROWS;
+  let hi = MAX_ROWS;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (layoutInShape(prepared, shape, mid).fits) hi = mid;
+    else lo = mid + 1;
+  }
+  return { rows: lo, lines: layoutInShape(prepared, shape, lo).lines };
 }
 
 export function ShapedText() {
   const [shape, setShape] = useState<Shape>("circle");
 
-  const lines = useMemo(() => computeShapedLines(shape), [shape]);
+  const { lines, rows } = useMemo(() => computeShapedLines(shape), [shape]);
 
   // Compute the shape outline for the ghost guide
   const outlinePoints = useMemo(() => {
     const points: string[] = [];
-    for (let row = 0; row < MAX_ROWS; row++) {
-      const w = shapeWidthFn(shape, row, MAX_ROWS);
+    for (let row = 0; row < rows; row++) {
+      const w = shapeWidthFn(shape, row, rows);
       const x = (MAX_SHAPE_WIDTH - w) / 2;
       const y = row * LINE_HEIGHT;
       if (row === 0) points.push(`M ${x} ${y}`);
       else points.push(`L ${x} ${y}`);
     }
-    for (let row = MAX_ROWS - 1; row >= 0; row--) {
-      const w = shapeWidthFn(shape, row, MAX_ROWS);
+    for (let row = rows - 1; row >= 0; row--) {
+      const w = shapeWidthFn(shape, row, rows);
       const x = (MAX_SHAPE_WIDTH + w) / 2;
       const y = row * LINE_HEIGHT;
       points.push(`L ${x} ${y}`);
     }
     points.push("Z");
     return points.join(" ");
-  }, [shape]);
+  }, [shape, rows]);
 
-  const totalHeight = lines.length * LINE_HEIGHT;
+  const totalHeight = rows * LINE_HEIGHT;
 
   return (
     <SectionWrapper
@@ -119,8 +151,8 @@ export function ShapedText() {
           <svg
             className="absolute inset-0 pointer-events-none"
             width={MAX_SHAPE_WIDTH}
-            height={MAX_ROWS * LINE_HEIGHT}
-            style={{ opacity: 0.08 }}
+            height={rows * LINE_HEIGHT}
+            style={{ opacity: 0.25 }}
           >
             <path d={outlinePoints} fill="none" stroke="#a78bfa" strokeWidth="1" />
           </svg>

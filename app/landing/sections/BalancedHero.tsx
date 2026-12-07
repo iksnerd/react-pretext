@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useMemo } from "react";
-import { prepareWithSegments, layoutWithLines, walkLineRanges } from "@chenglou/pretext";
+import { prepareWithSegments, walkLineRanges } from "@chenglou/pretext";
 import { useTextLines } from "@/lib/pretext";
 import { SectionWrapper } from "../components/SectionWrapper";
 
@@ -10,8 +10,11 @@ const TEXT =
 
 const FONT = "44px sans-serif";
 const LINE_HEIGHT = 58;
+// Horizontal space the text boxes take besides the text: p-8 is 32px per
+// side, plus a 1px border per side. Text is measured at the content width.
+const BOX_PADDING = 66;
 
-function findBalancedWidth(text: string, font: string, maxWidth: number, lineHeight: number): number {
+function findBalancedWidth(text: string, font: string, maxWidth: number): number {
   const prepared = prepareWithSegments(text, font);
   
   // Get baseline line count without building strings
@@ -52,15 +55,16 @@ export function BalancedHero() {
   }, []);
 
   const halfWidth = Math.floor((containerWidth - 48) / 2);
+  const contentWidth = halfWidth - BOX_PADDING;
   const balancedWidth = useMemo(() => {
-    if (halfWidth <= 0) return 0;
-    return findBalancedWidth(TEXT, FONT, halfWidth, LINE_HEIGHT);
-  }, [halfWidth]);
+    if (contentWidth <= 0) return 0;
+    return findBalancedWidth(TEXT, FONT, contentWidth);
+  }, [contentWidth]);
 
-  const unbalanced = useTextLines(TEXT, FONT, halfWidth, LINE_HEIGHT);
+  const unbalanced = useTextLines(TEXT, FONT, contentWidth, LINE_HEIGHT);
   const balanced = useTextLines(TEXT, FONT, balancedWidth, LINE_HEIGHT);
 
-  const maxLineWidth = halfWidth;
+  const maxLineWidth = contentWidth;
 
   return (
     <SectionWrapper
@@ -69,7 +73,7 @@ export function BalancedHero() {
       description="Binary-search for the narrowest width that keeps the same line count. No more orphan words."
     >
       <div ref={containerRef} className="grid grid-cols-2 gap-12">
-        {halfWidth > 0 && (
+        {contentWidth > 0 && (
           <>
             {/* Unbalanced */}
             <div>
@@ -78,7 +82,7 @@ export function BalancedHero() {
                   Unbalanced
                 </div>
                 <div className="text-xs text-zinc-700 font-mono">
-                  {halfWidth}px
+                  {contentWidth}px
                 </div>
               </div>
               <div
@@ -120,13 +124,13 @@ export function BalancedHero() {
                   {balancedWidth}px
                 </div>
                 <div className="text-[10px] text-violet-400/30 font-mono">
-                  saved {halfWidth - balancedWidth}px
+                  saved {contentWidth - balancedWidth}px
                 </div>
               </div>
               <div
                 className="rounded-2xl p-8"
                 style={{
-                  maxWidth: balancedWidth,
+                  maxWidth: balancedWidth + BOX_PADDING,
                   font: FONT,
                   lineHeight: `${LINE_HEIGHT}px`,
                   border: "1px solid rgba(139,92,246,0.2)",
@@ -136,7 +140,7 @@ export function BalancedHero() {
                 {TEXT}
               </div>
               {/* Width bars */}
-              <div className="mt-4 space-y-1.5" style={{ maxWidth: balancedWidth }}>
+              <div className="mt-4 space-y-1.5" style={{ maxWidth: balancedWidth + BOX_PADDING }}>
                 {balanced.lines.map((line, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="h-2 rounded-full bg-zinc-800 flex-1 overflow-hidden">
