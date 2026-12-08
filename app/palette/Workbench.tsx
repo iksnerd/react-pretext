@@ -27,7 +27,16 @@ export function Workbench({ id, source }: { id: string; source: string }) {
           {/* key: remount when the text changes so one-shot effects play again. */}
           <Component key={text} text={text} fontFamily={SERIF} {...values} />
         </div>
-        {meta.hint && <p className="mt-3 text-[16px] text-ink-2">{meta.hint}</p>}
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <p className="text-[16px] text-ink-2">{meta.hint}</p>
+          <button
+            type="button"
+            popoverTarget="use-it"
+            className="border border-ink bg-ink px-4 py-2 text-[16px] text-sheet hover:bg-ink-2"
+          >
+            Use it
+          </button>
+        </div>
       </div>
 
       <aside className="lg:col-span-4">
@@ -56,42 +65,49 @@ export function Workbench({ id, source }: { id: string; source: string }) {
         </button>
       </aside>
 
-      <section className="min-w-0 border-t border-rule pt-10 lg:col-span-12">
-        <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-4">
-            <h2 className="text-[26px] leading-[1.15] font-medium">Use it</h2>
-            <p className="mt-3 max-w-[36ch] text-[17px] leading-[1.55] text-ink-2">
-              Copy the file into <code className="font-mono text-[14px]">lib/effects/</code>, along with{" "}
-              <a href={GITHUB_SHARED} className="underline underline-offset-4 hover:text-ink">
-                shared.ts
-              </a>
-              . It needs <code className="font-mono text-[14px]">@chenglou/pretext</code> and a loaded
-              font.
-            </p>
-          </div>
-          <div className="min-w-0 lg:col-span-8">
-            <div className="flex items-start justify-between gap-3 border border-rule bg-paper-2 p-4">
-              <pre className="min-w-0 whitespace-pre-wrap break-words font-mono text-[13px] leading-[1.65]">
-                <code>{usage}</code>
-              </pre>
-              <CopyButton text={usage} />
-            </div>
-            <details className="mt-6">
-              <summary className="flex cursor-pointer items-baseline justify-between gap-3 text-[17px]">
-                <span className="underline underline-offset-4 decoration-ink/40">
-                  The source, {source.split("\n").length} lines
-                </span>
-              </summary>
-              <div className="mt-3 flex items-start justify-between gap-3 border border-rule bg-paper-2 p-4">
-                <pre className="max-h-[520px] min-w-0 overflow-auto font-mono text-[12.5px] leading-[1.6]">
-                  <code>{source}</code>
-                </pre>
-                <CopyButton text={source} />
-              </div>
-            </details>
-          </div>
+      <div
+        id="use-it"
+        popover="auto"
+        className="m-auto w-[min(760px,92vw)] max-h-[86vh] overflow-auto border border-rule bg-sheet p-6 text-ink backdrop:bg-ink/30 sm:p-8"
+      >
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-[26px] leading-[1.15] font-medium">Use it</h2>
+          <button
+            type="button"
+            popoverTarget="use-it"
+            popoverTargetAction="hide"
+            className="text-[16px] underline underline-offset-4 decoration-ink/40 hover:decoration-ink"
+          >
+            Close
+          </button>
         </div>
-      </section>
+        <p className="mt-3 max-w-[56ch] text-[17px] leading-[1.55] text-ink-2">
+          Copy the file into <code className="font-mono text-[14px]">lib/effects/</code>, along with{" "}
+          <a href={GITHUB_SHARED} className="underline underline-offset-4 hover:text-ink">
+            shared.ts
+          </a>
+          . It needs <code className="font-mono text-[14px]">@chenglou/pretext</code> and a loaded font.
+        </p>
+        <div className="mt-5 flex items-start justify-between gap-3 border border-rule bg-paper-2 p-4">
+          <pre className="min-w-0 whitespace-pre-wrap break-words font-mono text-[13px] leading-[1.65]">
+            <code>{usage}</code>
+          </pre>
+          <CopyButton text={usage} />
+        </div>
+        <details className="mt-6">
+          <summary className="cursor-pointer text-[17px]">
+            <span className="underline underline-offset-4 decoration-ink/40">
+              The source, {source.split("\n").length} lines
+            </span>
+          </summary>
+          <div className="mt-3 flex items-start justify-between gap-3 border border-rule bg-paper-2 p-4">
+            <pre className="max-h-[420px] min-w-0 overflow-auto font-mono text-[12.5px] leading-[1.6]">
+              <code>{source}</code>
+            </pre>
+            <CopyButton text={source} />
+          </div>
+        </details>
+      </div>
     </div>
   );
 }

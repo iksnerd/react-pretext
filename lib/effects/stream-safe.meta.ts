@@ -10,4 +10,5 @@ export const meta: EffectMeta = {
   controls: [
     { type: "range", key: "speed", label: "Speed", min: 4, max: 40, step: 1, default: 18, unit: "words/s" },
   ],
+  tileProps: { fontSize: 14 },
 };

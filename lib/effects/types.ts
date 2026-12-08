@@ -52,6 +52,8 @@ export type EffectMeta = {
   controls: Control[];
   /** Short hint shown under the preview, only when the effect needs the visitor to do something (hover, drag). */
   hint?: string;
+  /** Prop overrides for the small gallery tile only (for example a smaller font). */
+  tileProps?: Record<string, number | boolean | string>;
 };
 
 /** Props every effect component accepts, in addition to its own. */

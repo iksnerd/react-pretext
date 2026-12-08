@@ -18,4 +18,5 @@ export const meta: EffectMeta = {
     { type: "range", key: "split", label: "Divider", min: 0.35, max: 0.65, step: 0.01, default: 0.5 },
   ],
   hint: "Drag the divider.",
+  tileProps: { fontSize: 13 },
 };

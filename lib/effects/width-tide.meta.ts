@@ -12,4 +12,5 @@ export const meta: EffectMeta = {
     { type: "range", key: "min", label: "Narrowest width", min: 0.3, max: 0.9, step: 0.05, default: 0.45 },
     { type: "toggle", key: "showRuler", label: "Show ruler", default: true },
   ],
+  tileProps: { fontSize: 17 },
 };

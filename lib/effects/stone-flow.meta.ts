@@ -12,4 +12,5 @@ export const meta: EffectMeta = {
     { type: "range", key: "radius", label: "Radius", min: 30, max: 120, step: 2, default: 64, unit: "px" },
     { type: "range", key: "gap", label: "Gap", min: 4, max: 40, step: 1, default: 14, unit: "px" },
   ],
+  tileProps: { radius: 40, fontSize: 16 },
 };

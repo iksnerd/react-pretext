@@ -11,4 +11,5 @@ export const meta: EffectMeta = {
     { type: "toggle", key: "balanced", label: "Balanced", default: true },
     { type: "toggle", key: "showWidths", label: "Show line widths", default: true },
   ],
+  tileProps: { fontSize: 26 },
 };

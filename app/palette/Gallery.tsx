@@ -15,8 +15,12 @@ function Tile({ meta }: { meta: EffectMeta }) {
   const { Component } = COMPONENTS[meta.id];
   return (
     <article className="flex min-w-0 flex-col border border-rule bg-sheet">
-      <div className="relative min-h-[270px] p-5">
-        <Component text={meta.sampleText} fontFamily={SERIF} {...defaultValues(meta)} />
+      <div className="relative h-[320px] overflow-hidden p-5">
+        <Component text={meta.sampleText} fontFamily={SERIF} {...defaultValues(meta)} {...meta.tileProps} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-sheet to-transparent"
+        />
       </div>
       <div className="mt-auto border-t border-rule p-4">
         <div className="flex items-baseline justify-between gap-3">
